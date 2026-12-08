@@ -1,12 +1,16 @@
 cmake_minimum_required(VERSION 3.11.0)
-project(gamesneeze)
+project(uipanel)
 
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_C_FLAGS_DEBUG "-Wall -Wextra -O3 -march=core2 -mtune=native -fvisibility=hidden -flto -ggdb -DDEBUG")
 set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG} -std=c++2a -Wall -Wextra")
 
-string(TOLOWER $ENV{USE_CLANG} USE_CLANG)
+if(DEFINED ENV{USE_CLANG})
+  string(TOLOWER $ENV{USE_CLANG} USE_CLANG)
+else()
+  set(USE_CLANG "false")
+endif()
 if(USE_CLANG STREQUAL "true")
   set(CMAKE_C_COMPILER "/usr/bin/clang")
   set(CMAKE_CXX_COMPILER "/usr/bin/clang++")
@@ -29,5 +33,5 @@ list(APPEND SOURCES "${CMAKE_SOURCE_DIR}/src/core/menu/imgui/GL/gl3w.c")
 include_directories(/usr/local/include)
 link_directories(/usr/local/lib)
 
-add_library(gamesneeze SHARED ${SOURCES})
-target_link_libraries(gamesneeze dl pthread SDL2 GL)
+add_library(uipanel SHARED ${SOURCES})
+target_link_libraries(uipanel dl pthread SDL2 GL)

@@ -1,0 +1,160 @@
+[1mdiff --git a/src/core/features/esp.cpp b/src/core/features/esp.cpp[m
+[1mindex a4b19fa..4f4b3dd 100644[m
+[1m--- a/src/core/features/esp.cpp[m
+[1m+++ b/src/core/features/esp.cpp[m
+[36m@@ -266,7 +266,6 @@[m [mvoid Features::ESP::draw() {[m
+                                 char label[32] = "";[m
+                                 snprintf(label, 32, "Planted C4\n%.3f", bombTime);[m
+                                 drawGenericEnt(ent, CONFIGBOOL("Visuals>World>Items>Planted C4 Box"), CONFIGCOL("Visuals>World>Items>Planted C4 Box Color"), CONFIGBOOL("Visuals>World>Items>Planted C4 Label") ? label : "");[m
+[31m-                                AutoDefuse::onBombRender((PlantedC4*)ent);[m
+                             }[m
+                         }[m
+                         [m
+[36m@@ -304,4 +303,4 @@[m [mvoid Features::ESP::draw() {[m
+             }[m
+         }[m
+     }[m
+[31m-}[m
+\ No newline at end of file[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/core/hooks/drawmodelexecute.cpp b/src/core/hooks/drawmodelexecute.cpp[m
+[1mindex 3dae8f2..b472119 100644[m
+[1m--- a/src/core/hooks/drawmodelexecute.cpp[m
+[1m+++ b/src/core/hooks/drawmodelexecute.cpp[m
+[36m@@ -3,5 +3,4 @@[m
+ [m
+ [m
+ void Hooks::DrawModelExecute::hook(void* thisptr, void* ctx, const DrawModelState_t &state, const ModelRenderInfo_t &pInfo, matrix3x4_t *pCustomBoneToWorld) {[m
+[31m-    Features::Chams::drawModelExecute(thisptr, ctx, state, pInfo, pCustomBoneToWorld);[m
+[31m-}[m
+\ No newline at end of file[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/core/hooks/emitsound.cpp b/src/core/hooks/emitsound.cpp[m
+[1mindex 47da9e4..849becd 100644[m
+[1m--- a/src/core/hooks/emitsound.cpp[m
+[1m+++ b/src/core/hooks/emitsound.cpp[m
+[36m@@ -4,8 +4,7 @@[m
+ typedef void (*EmitSound2Fn) (void*, void**, int, int, const char*, unsigned int, const char*, float, int, void*, int, int, const Vector*, const Vector*, void*, bool, float, int, void*&);[m
+ [m
+ void Hooks::EmitSound::hook(void* thisptr, void*& filter, int iEntIndex, int iChannel, const char* pSoundEntry, unsigned int nSoundEntryHash, const char *pSample, float flVolume, int nSeed, void* iSoundLevel, int iFlags, int iPitch, const Vector* pOrigin, const Vector* pDirection, void* pUtlVecOrigins, bool bUpdatePositions, float soundtime, int speakerentity, void*& params) {[m
+[31m-	Features::AutoAccept::emitSound(pSoundEntry);[m
+[31m-	if(Features::Prediction::inPrediction && iEntIndex == Globals::localPlayer->index())[m
+[32m+[m	[32mif(Features::Prediction::inPrediction && Globals::localPlayer && iEntIndex == Globals::localPlayer->index())[m
+ 		return;[m
+ 	Hooks::EmitSound::original(thisptr, filter, iEntIndex, iChannel, pSoundEntry, nSoundEntryHash, pSample, flVolume, nSeed, iSoundLevel, iFlags, iPitch, pOrigin, pDirection, pUtlVecOrigins, bUpdatePositions, soundtime, speakerentity, params);[m
+[31m-}[m
+\ No newline at end of file[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/core/hooks/events.cpp b/src/core/hooks/events.cpp[m
+[1mindex 0bf1be6..1944133 100644[m
+[1m--- a/src/core/hooks/events.cpp[m
+[1m+++ b/src/core/hooks/events.cpp[m
+[36m@@ -12,61 +12,9 @@[m [mHooks::Events::EventListener::~EventListener() {[m
+ }[m
+ [m
+ void Hooks::Events::EventListener::FireGameEvent(IGameEvent *event) {[m
+[31m-    if (strstr(event->GetName(), "player_hurt")) {[m
+[31m-        Player* attacker = (Player*)Interfaces::entityList->GetClientEntity(Interfaces::engine->GetPlayerForUserID(event->GetInt("attacker")));[m
+[31m-        Player* victim = (Player*)Interfaces::entityList->GetClientEntity(Interfaces::engine->GetPlayerForUserID(event->GetInt("userid")));[m
+[31m-        if (attacker && victim && attacker == Globals::localPlayer) {[m
+[31m-            player_info_t info;[m
+[31m-            Interfaces::engine->GetPlayerInfo(victim->index(), &info);[m
+[31m-[m
+[31m-            if (CONFIGBOOL("Misc>Misc>Hitmarkers>Hitlogs")) {[m
+[31m-                if (CONFIGBOOL("Legit>Backtrack>Backtrack") && Features::Backtrack::lastBacktrack > 4) {[m
+[31m-                    Features::Notifications::addNotification(ImColor(220, 220, 40), "[gs] backtracked %s %i ticks for %i health", info.name, Features::Backtrack::lastBacktrack, event->GetInt("dmg_health"));[m
+[31m-                }[m
+[31m-                else {[m
+[31m-                    Features::Notifications::addNotification(ImColor(220, 220, 40), "[gs] hit %s for %i health", info.name, event->GetInt("dmg_health"));[m
+[31m-                }[m
+[31m-            }[m
+[31m-[m
+[31m-            if (CONFIGBOOL("Misc>Misc>Hitmarkers>Hitmarkers")) {[m
+[31m-                Features::Hitmarkers::drawHitmarkerTill = Interfaces::globals->curtime + 0.7f;[m
+[31m-            }[m
+[31m-[m
+[31m-            if (CONFIGBOOL("Misc>Misc>Hitmarkers>Hitsound")) {[m
+[31m-                Interfaces::engine->ExecuteClientCmd("play buttons/arena_switch_press_02"); // TODO: play sound via a better method[m
+[31m-            }[m
+[31m-[m
+[31m-            if (CONFIGBOOL("Misc>Misc>Hitmarkers>Damage Markers")) {[m
+[31m-                Features::Hitmarkers::DamageMarker damageMarker;[m
+[31m-                damageMarker.drawHitmarkerTill = Interfaces::globals->curtime + 4.f;[m
+[31m-                damageMarker.headshot = event->GetInt("hitgroup") == HITGROUP_HEAD;[m
+[31m-                damageMarker.damage = event->GetInt("dmg_health");[m
+[31m-                switch (event->GetInt("hitgroup")) {[m
+[31m-                    case HITGROUP_HEAD: damageMarker.position = victim->getBonePos(8); break;[m
+[31m-                    case HITGROUP_CHEST: damageMarker.position = victim->getBonePos(6); break;[m
+[31m-                    case HITGROUP_STOMACH: damageMarker.position = victim->getBonePos(4); break;[m
+[31m-                    default:[m
+[31m-                        damageMarker.position = victim->getBonePos(3); break;[m
+[31m-                }[m
+[31m-                Features::Hitmarkers::damageMarkers.push_back(damageMarker);[m
+[31m-            }[m
+[31m-        }[m
+[31m-    }[m
+[31m-    else if (strstr(event->GetName(), "player_death")) {[m
+[31m-        Entity* attacker = (Entity*)Interfaces::entityList->GetClientEntity(Interfaces::engine->GetPlayerForUserID(event->GetInt("attacker")));[m
+[31m-        Entity* victim = (Entity*)Interfaces::entityList->GetClientEntity(Interfaces::engine->GetPlayerForUserID(event->GetInt("userid")));[m
+[31m-        if (attacker && victim && attacker == Globals::localPlayer) {[m
+[31m-            player_info_t info;[m
+[31m-            Interfaces::engine->GetPlayerInfo(victim->index(), &info);[m
+[31m-[m
+[31m-            if (CONFIGBOOL("Misc>Misc>Hitmarkers>Hitlogs")) {[m
+[31m-                Features::Notifications::addNotification(ImColor(220, 40, 40), "[gs] killed %s", info.name);[m
+[31m-            }[m
+[31m-        }[m
+[31m-    }[m
+[31m-    Features::BulletTracers::event(event);[m
+[32m+[m[32m    if (!event || !event->GetName()) return;[m
+ }[m
+ [m
+ int Hooks::Events::EventListener::GetEventDebugID() {[m
+     return EVENT_DEBUG_ID_INIT;[m
+[31m-}[m
+\ No newline at end of file[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/core/hooks/framestagenotify.cpp b/src/core/hooks/framestagenotify.cpp[m
+[1mindex ce4dc97..2e39f73 100644[m
+[1m--- a/src/core/hooks/framestagenotify.cpp[m
+[1m+++ b/src/core/hooks/framestagenotify.cpp[m
+[36m@@ -2,33 +2,20 @@[m
+ #include "hooks.hpp"[m
+ [m
+ void Hooks::FrameStageNotify::hook(void* thisptr, FrameStage frame) {[m
+[32m+[m[32m    if (!Interfaces::engine || !Interfaces::engine->IsInGame()) {[m
+[32m+[m[32m        original(thisptr, frame);[m
+[32m+[m[32m        return;[m
+[32m+[m[32m    }[m
+     Globals::localPlayer = (Player*)Interfaces::entityList->GetClientEntity(Interfaces::engine->GetLocalPlayer());[m
+[31m-    Features::ClantagChanger::frameStageNotify(frame);[m
+     Features::SkyboxChanger::frameStageNotify(frame);[m
+     Features::RecoilCrosshair::frameStageNotify(frame);[m
+[31m-    Features::SkinChanger::frameStageNotify(frame);[m
+     Features::NoFlash::frameStageNotify(frame);[m
+     Features::RagdollGravity::frameStageNotify(frame);[m
+     Features::NoVisualRecoil::frameStageNotify(frame);[m
+ [m
+     if (frame == FRAME_RENDER_START) {[m
+         cachePlayers();[m
+[31m-        if (Globals::localPlayer && Globals::localPlayer->health() > 0 && Interfaces::input->m_fCameraInThirdPerson) {[m
+[31m-            QAngle viewAngles;[m
+[31m-            Interfaces::engine->GetViewAngles(viewAngles);[m
+[31m-            Globals::localPlayer->viewAngles()->y = CONFIGBOOL("Rage>Enabled") ? Features::AntiAim::fakeYaw : viewAngles.y;[m
+[31m-            Globals::localPlayer->viewAngles()->x = CONFIGBOOL("Rage>Enabled") ? CONFIGINT("Rage>AntiAim>Pitch") : viewAngles.x;[m
+[31m-        }[m
+[31m-    }[m
+[31m-[m
+[31m-    if (frame == FRAME_NET_UPDATE_POSTDATAUPDATE_START && CONFIGBOOL("Rage>RageBot>Default>Resolver")) {[m
+[31m-        for (int i = 1; i < Interfaces::globals->maxClients; i++) {[m
+[31m-            Player* p = (Player*)Interfaces::entityList->GetClientEntity(i);[m
+[31m-            if (p && p != Globals::localPlayer && p->health() > 0 && !p->dormant() && p->isEnemy()) {[m
+[31m-                p->eyeAngles_ptr()->y = p->lbyTarget() + (rand() % 100) - 50; // p resolve[m
+[31m-            }[m
+[31m-        }[m
+     }[m
+ [m
+     original(thisptr, frame);[m
+[31m-}[m
+\ No newline at end of file[m
+[32m+[m[32m}[m

@@ -22,7 +22,7 @@ void Hooks::OverrideView::hook(void* thisptr, ViewSetup* setup) {
 
         if (CONFIGBOOL("Visuals>World>World>Third Person"))
             Interfaces::input->m_vecCameraOffset = Vector(viewAngles.x, viewAngles.y, 100 * ((tr.fraction < 1.0f) ? tr.fraction : 1.0f) );
-        Interfaces::input->m_fCameraInThirdPerson = CONFIGBOOL("Visuals>World>World>Third Person");
+        if (CONFIGBOOL("Visuals>World>World>Third Person")) { Interfaces::input->m_fCameraInThirdPerson = true; }
 
 
         Weapon *weapon = (Weapon *) Interfaces::entityList->GetClientEntity((uintptr_t) Globals::localPlayer->activeWeapon() & 0xFFF);

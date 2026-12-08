@@ -8,7 +8,7 @@
 #include <string_view>
 
 void Hooks::ClientCmd::hook(void* thisptr, char* szCmdString) {
-    if (strstr(szCmdString, "say ") && CONFIGBOOL("Misc>Misc>Misc>Chat Filter Bypass")) {
+    if (false) {
         // https://www.unknowncheats.me/forum/counterstrike-global-offensive/439677-bypass-chat-swear-filter.html
         std::reverse(szCmdString+5, szCmdString + strlen(szCmdString)-1);
         memmove(szCmdString+7, szCmdString+5, strlen(szCmdString)-6);

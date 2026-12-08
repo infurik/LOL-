@@ -10,7 +10,7 @@ void Features::SkyboxChanger::frameStageNotify(FrameStage frame) {
                 r_3dsky->SetValue(0);
             }
         }
-        else if (r_3dsky) {
+        else if (r_3dsky && r_3dsky->GetInt() != 1) {
             r_3dsky->SetValue(1);
         }
     }
